@@ -1,69 +1,161 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  IconWhatsApp,
+  IconWallet,
+  IconZap,
+  IconRocket,
+  IconBook,
+} from "@/components/Icons";
+
+const WA_LINK =
+  "https://wa.me/6285607281080?text=" +
+  encodeURIComponent("Halo Admin AM Premium, saya butuh bantuan.");
 
 export default function Home() {
+  const [user, setUser] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.ok) setUser(d.user);
+      })
+      .finally(() => setLoaded(true));
+  }, []);
+
+  const ctaHref = user ? "/dashboard" : "/login";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="max-w-6xl mx-auto w-full px-5 py-14 space-y-24">
+      {/* HERO */}
+      <section className="hero">
+        <div className="hero-pill">
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+          AlightMotion Premium Annual • Hanya Rp 1.000
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+
+        <h1>
+          Aktivasi Premium <br />
+          <span className="grad-text">Murah, Cepat & Aman</span>
+        </h1>
+
+        <p className="hero-sub">
+          Kirim magic link verifikasi ke email AlightMotion kamu, bayar sekali hanya{" "}
+          <strong className="text-cyan-300">Rp 1.000</strong> via QRIS DANA atau Saldo, dan
+          nikmati seluruh fitur premium selama 1 tahun.
+        </p>
+
+        <div className="flex flex-wrap justify-center gap-4 pt-2">
+          <Link href={ctaHref} className="btn-primary btn-lg">
+            {loaded && user ? "Buka Dashboard" : "Mulai Sekarang"}
+          </Link>
+          <a href="#tutorial" className="btn-ghost btn-lg">
+            Lihat Tutorial
           </a>
         </div>
-      </main>
+      </section>
+
+      {/* FITUR */}
+      <section id="fitur" className="features scroll-mt-24">
+        <div className="section-head">
+          <span className="eyebrow">Kemampuan</span>
+          <h2>Cepat, aman, dan otomatis</h2>
+        </div>
+
+        <div className="features-grid">
+          {[
+            {
+              icon: <IconWallet className="w-5 h-5" />,
+              title: "Bayar QRIS / Saldo",
+              desc: "Top up saldo atau bayar langsung Rp 1.000 via QRIS DANA dengan kode unik otomatis.",
+            },
+            {
+              icon: <IconZap className="w-5 h-5" />,
+              title: "Magic Link Cepat",
+              desc: "Kirim link verifikasi langsung ke email AlightMotion kamu dalam hitungan detik.",
+            },
+            {
+              icon: <IconRocket className="w-5 h-5" />,
+              title: "Unlock Instan",
+              desc: "Paste link verifikasi dan akun otomatis aktif premium selama 1 tahun penuh.",
+            },
+            {
+              icon: <IconBook className="w-5 h-5" />,
+              title: "Panduan Lengkap",
+              desc: "Tutorial langkah demi langkah tersedia langsung di halaman ini.",
+            },
+          ].map((f, i) => (
+            <div key={i} className="feature-card">
+              <span className="feature-icon">{f.icon}</span>
+              <strong>{f.title}</strong>
+              <p>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CARA KERJA / HARGA */}
+<section id="cara-kerja" className="how-it-works scroll-mt-24">
+  <div className="section-head">
+    <span className="eyebrow">Paket Tahunan</span>
+    <h2>AlightMotion Premium 1 Tahun</h2>
+  </div>
+
+  <div className="cta-banner">
+    <div className="cta-left">
+      <h3 className="text-2xl font-extrabold text-white mb-2">
+        AlightMotion Premium 1 Tahun
+      </h3>
+      <p className="text-slate-400 text-sm max-w-md">
+        Tanpa langganan tersembunyi. Tanpa watermark. Semua efek & fitur premium terbuka penuh.
+      </p>
     </div>
+
+    <div className="cta-right">
+      <div className="cta-price">Rp 1.000</div>
+      <Link href={ctaHref} className="btn-primary btn-lg">
+        Pesan Sekarang
+      </Link>
+    </div>
+  </div>
+</section>
+
+      {/* TUTORIAL */}
+      <section id="tutorial" className="scroll-mt-24">
+        <div className="section-head">
+          <span className="eyebrow">Panduan Singkat</span>
+          <h2>Cara Aktivasi Premium</h2>
+        </div>
+
+        <div className="steps-grid">
+          {[
+            { num: "01", title: "Login / Daftar", desc: "Masuk menggunakan email atau akun Google kamu." },
+            { num: "02", title: "Bayar Rp 1.000", desc: "Pilih QRIS DANA atau potong Saldo di dashboard." },
+            { num: "03", title: "Kirim Link", desc: "Masukkan email AlightMotion & klik Kirim Link Verifikasi." },
+            { num: "04", title: "Unlock Premium", desc: "Paste link dari email dan klik Verifikasi & Unlock." },
+          ].map((s, i) => (
+            <div key={i} className="step-card">
+              <span className="step-num">{s.num}</span>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FLOATING WHATSAPP */}
+      <a
+        href={WA_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-3 rounded-full shadow-2xl shadow-emerald-900/50 wa-pulse transition"
+      >
+        <IconWhatsApp className="w-6 h-6" />
+        <span className="font-bold text-sm hidden sm:inline">Bantuan</span>
+      </a>
+    </main>
   );
 }

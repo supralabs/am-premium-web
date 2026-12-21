@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <!-- Gradasi utama: purple → indigo → cyan -->
+    <linearGradient id="amCore" x1="60" y1="50" x2="240" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C084FC"/>
+      <stop offset="0.5" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+
+    <!-- Gradasi gelap untuk bayangan 3D -->
+    <linearGradient id="amDark" x1="60" y1="50" x2="240" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6D28D9"/>
+      <stop offset="0.5" stop-color="#4338CA"/>
+      <stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+
+    <!-- Background gelap -->
+    <radialGradient id="bgDark" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1A1A2E"/>
+      <stop offset="60%" stop-color="#0F0F18"/>
+      <stop offset="100%" stop-color="#07070C"/>
+    </radialGradient>
+
+    <!-- Glow neon -->
+    <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Bayangan lembut -->
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Latar belakang rounded square -->
+  <rect x="6" y="6" width="288" height="288" rx="68" fill="url(#bgDark)"/>
+
+  <!-- LINGKARAN ORBIT: sekarang lebih besar dan mengelilingi huruf AM -->
+  <ellipse cx="150" cy="145" rx="128" ry="78"
+           stroke="url(#amCore)" stroke-width="3.5" opacity="0.75"
+           transform="rotate(-25 150 145)" fill="none"/>
+
+  <!-- Cincin dalam tipis mengelilingi huruf -->
+  <ellipse cx="150" cy="145" rx="118" ry="72"
+           stroke="url(#amCore)" stroke-width="1.2" opacity="0.35"
+           transform="rotate(-25 150 145)" fill="none"/>
+
+  <!-- Ornamen bintang 4-point ATAS saja (bawah dihapus) -->
+  <path d="M150 26 l3.5 8.5 8.5 3.5 -8.5 3.5 -3.5 8.5 -3.5-8.5 -8.5-3.5 8.5-3.5 3.5-8.5z"
+        fill="#EDE9FE"/>
+
+  <!-- Sparkle kecil -->
+  <path d="M248 62 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2 2-5z" fill="#C4B5FD"/>
+  <path d="M52 222 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6-4 -4-1.6 4-1.6 1.6-4z" fill="#67E8F9"/>
+
+  <!-- Huruf A (bayangan 3D) -->
+  <g filter="url(#softShadow)">
+    <path d="M82 220 L130 72 L146 72 L98 220 Z" fill="url(#amDark)"/>
+    <path d="M130 72 L146 72 L176 220 L160 220 Z" fill="url(#amDark)"/>
+    <path d="M100 162 L152 162 L146 178 L104 178 Z" fill="url(#amDark)"/>
+
+    <!-- A utama -->
+    <path d="M78 215 L126 68 L142 68 L94 215 Z"
+          fill="url(#amCore)" stroke="#EDE9FE" stroke-width="0.6" filter="url(#neonGlow)"/>
+    <path d="M126 68 L142 68 L172 215 L156 215 Z"
+          fill="url(#amCore)" stroke="#EDE9FE" stroke-width="0.6" filter="url(#neonGlow)"/>
+    <!-- Palang A -->
+    <path d="M96 158 L148 158 L142 174 L100 174 Z"
+          fill="url(#amCore)" stroke="#EDE9FE" stroke-width="0.6"/>
+  </g>
+
+  <!-- Huruf M -->
+  <g filter="url(#softShadow)">
+    <!-- Bayangan 3D M -->
+    <path d="M162 220 L162 72 L178 72 L198 126 L218 72 L234 72 L234 220 L218 220 L218 116 L198 162 L178 116 L178 220 Z"
+          fill="url(#amDark)"/>
+
+    <!-- M utama -->
+    <path d="M158 215 L158 68 L174 68 L195 122 L216 68 L232 68 L232 215 L215 215 L215 112 L195 158 L174 112 L174 215 Z"
+          fill="url(#amCore)" stroke="#EDE9FE" stroke-width="0.6" filter="url(#neonGlow)"/>
+  </g>
+
+  <!-- Efek kilau diagonal -->
+  <ellipse cx="150" cy="92" rx="92" ry="26" fill="#FFFFFF" opacity="0.06"
+           transform="rotate(-28 150 92)"/>
+
+  <!-- Teks PREMIUM (tanpa tertutup bintang) -->
+  <text x="150" y="266" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="13" font-weight="bold" letter-spacing="6"
+        fill="url(#amCore)" opacity="0.95">PREMIUM</text>
+
+  <!-- Garis dekoratif bawah -->
+  <line x1="100" y1="274" x2="200" y2="274"
+        stroke="url(#amCore)" stroke-width="1" opacity="0.55"/>
+</svg>
