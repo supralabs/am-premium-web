@@ -1,3 +1,9 @@
+"scripts": {
+  "dev": "next dev --webpack",
+  "build": "next build --webpack",
+  "start": "next start",
+  "lint": "next lint"
+}
 {
   "name": "am-premium-web",
   "version": "0.1.0",
