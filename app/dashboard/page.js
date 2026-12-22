@@ -15,6 +15,26 @@ const WA_LINK =
   "https://wa.me/6285607281080?text=" +
   encodeURIComponent("Halo Admin AM Premium, saya butuh bantuan.");
 
+const BASE_PRICE = 1000;
+const PROMOS = {
+  hidupjokowi: { code: "hidupjokowi", percent: 100, label: "Gratis 100%" },
+};
+
+function applyPromo(baseAmount, code) {
+  const key = (code || "").trim().toLowerCase();
+  const promo = PROMOS[key];
+  if (!promo) {
+    return { valid: false, finalAmount: baseAmount, discount: 0, promo: null };
+  }
+  const discount = Math.round((baseAmount * promo.percent) / 100);
+  return {
+    valid: true,
+    finalAmount: Math.max(0, baseAmount - discount),
+    discount,
+    promo,
+  };
+}
+
 function formatTime(ms) {
   if (ms <= 0) return "00:00";
   const total = Math.floor(ms / 1000);
@@ -39,6 +59,8 @@ export default function Dashboard() {
   const [alightEmail, setAlightEmail] = useState("");
   const [link, setLink] = useState("");
   const [now, setNow] = useState(Date.now());
+
+  const promoResult = applyPromo(BASE_PRICE, promo);
 
   const loadData = useCallback(async () => {
     try {
@@ -100,7 +122,11 @@ export default function Dashboard() {
       const res = await fetch("/api/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method: "qris", type: "topup", amount: Number(topupAmount) }),
+        body: JSON.stringify({
+          method: "qris",
+          type: "topup",
+          amount: Number(topupAmount),
+        }),
       });
       const data = await res.json();
       if (data.ok) {
@@ -289,7 +315,8 @@ export default function Dashboard() {
           <div className="p-4 rounded-xl bg-slate-950/80 border border-cyan-500/30 space-y-3">
             <div className="flex justify-between items-center flex-wrap gap-2">
               <span className="text-sm text-slate-300">
-                Top Up ID: <code className="text-cyan-400 font-bold">{topupInfo.id.slice(0, 8)}</code>
+                Top Up ID:{" "}
+                <code className="text-cyan-400 font-bold">{topupInfo.id.slice(0, 8)}</code>
               </span>
               {renderCountdown(topupInfo)}
             </div>
@@ -335,6 +362,15 @@ export default function Dashboard() {
           Pembayaran Premium (Rp 1.000)
         </h2>
 
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">
+            Promo 100% Gratis
+          </span>
+          <span className="text-slate-400">
+            Pakai kode <code className="text-cyan-400 font-mono">hidupjokowi</code> → gratis penuh
+          </span>
+        </div>
+
         <div className="pay-row">
           <select
             className="input-dark"
@@ -345,27 +381,44 @@ export default function Dashboard() {
             <option value="saldo">Saldo Akun (Otomatis)</option>
           </select>
           <button onClick={pay} disabled={loading} className="btn btn-primary">
-            {loading ? "Memproses..." : "Buat Order Rp 1.000"}
+            {loading
+              ? "Memproses..."
+              : promoResult.valid
+              ? `Buat Order Rp ${promoResult.finalAmount.toLocaleString("id-ID")}`
+              : "Buat Order Rp 1.000"}
           </button>
         </div>
 
         <div className="input-dark flex items-center gap-2" style={{ padding: 0 }}>
           <input
             className="w-full bg-transparent px-3 py-2 text-sm text-white outline-none"
-            placeholder="Kode promo (opsional)"
+            placeholder="Kode promo (contoh: hidupjokowi)"
             value={promo}
             onChange={(e) => setPromo(e.target.value)}
           />
         </div>
-        <p className="text-xs text-slate-500">
-          Pakai kode promo <span className="text-cyan-400 font-mono">hidupjokowi</span> dapat diskon 50%.
-        </p>
+
+        {promo && (
+          <p className="text-xs">
+            {promoResult.valid ? (
+              <span className="text-emerald-400">
+                Promo <strong>{promoResult.promo.code}</strong> aktif — diskon{" "}
+                {promoResult.promo.percent}% (hemat Rp{" "}
+                {promoResult.discount.toLocaleString("id-ID")}). Harga akhir:{" "}
+                <strong>Rp {promoResult.finalAmount.toLocaleString("id-ID")}</strong>.
+              </span>
+            ) : (
+              <span className="text-rose-400">Kode promo tidak valid.</span>
+            )}
+          </p>
+        )}
 
         {orderInfo && (
           <div className="p-4 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-3">
             <div className="flex justify-between items-center flex-wrap gap-2">
               <span className="text-sm text-slate-300">
-                Order ID: <code className="text-cyan-400 font-bold">{orderInfo.id.slice(0, 8)}</code>
+                Order ID:{" "}
+                <code className="text-cyan-400 font-bold">{orderInfo.id.slice(0, 8)}</code>
               </span>
               {renderCountdown(orderInfo)}
             </div>
@@ -375,8 +428,8 @@ export default function Dashboard() {
                 Rp {Number(orderInfo.amount).toLocaleString("id-ID")}
               </strong>
               {orderInfo.promo && (
-                <span className="ml-2 text-xs text-cyan-300">
-                  (promo {orderInfo.promo})
+                <span className="ml-2 text-xs text-emerald-300">
+                  (promo {orderInfo.promo} — 100%)
                 </span>
               )}
             </div>
@@ -386,6 +439,11 @@ export default function Dashboard() {
                 alt="QRIS"
                 className="w-52 rounded-xl border border-slate-700"
               />
+            )}
+            {orderInfo.status === "paid" && orderInfo.promo && (
+              <div className="text-xs text-emerald-300">
+                Order lunas via promo — aktivasi sudah terbuka.
+              </div>
             )}
             {orderInfo.status === "pending" && (
               <div className="flex flex-wrap gap-2">
@@ -409,7 +467,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* 3. AKTIVASI (single, tidak dobel) */}
+      {/* 3. AKTIVASI */}
       <section
         className={`glass p-6 rounded-2xl space-y-4 border-l-4 ${
           hasPaidOrder ? "border-emerald-400" : "border-slate-700 opacity-75"
@@ -492,7 +550,10 @@ export default function Dashboard() {
               </thead>
               <tbody>
                 {orders.map((o) => (
-                  <tr key={o.id} className="border-b border-slate-800/70 hover:bg-slate-800/30">
+                  <tr
+                    key={o.id}
+                    className="border-b border-slate-800/70 hover:bg-slate-800/30"
+                  >
                     <td className="py-3 pr-4 font-mono text-xs text-slate-300 whitespace-nowrap">
                       {o.id.slice(0, 8)}...
                     </td>
@@ -521,7 +582,9 @@ export default function Dashboard() {
                     <td className="text-xs text-slate-300 break-all">
                       {o.alight_email || "-"}
                       {o.uid && (
-                        <div className="text-[10px] text-slate-500 font-mono">UID: {o.uid}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">
+                          UID: {o.uid}
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -533,7 +596,10 @@ export default function Dashboard() {
       </section>
 
       {/* 5. TUTORIAL */}
-      <section id="tutorial" className="glass p-6 rounded-2xl space-y-4 border border-indigo-500/20">
+      <section
+        id="tutorial"
+        className="glass p-6 rounded-2xl space-y-4 border border-indigo-500/20"
+      >
         <h2 className="text-lg font-bold flex items-center gap-2 text-white">
           <IconBook className="w-5 h-5 text-cyan-400" />
           Tutorial Singkat
@@ -543,12 +609,14 @@ export default function Dashboard() {
             <div className="font-bold text-cyan-300 mb-1">1. Top Up atau Bayar QRIS</div>
             <p className="text-slate-400 text-xs leading-relaxed">
               Isi saldo atau buat order Rp 1.000, lalu scan QRIS DANA tepat sesuai nominal unik.
+              Atau pakai kode promo <strong>hidupjokowi</strong> untuk gratis 100%.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
             <div className="font-bold text-cyan-300 mb-1">2. Konfirmasi Pembayaran</div>
             <p className="text-slate-400 text-xs leading-relaxed">
               Klik Cek Status. Admin akan memverifikasi dan status berubah menjadi paid.
+              Order promo gratis langsung berstatus paid.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
