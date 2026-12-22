@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/db";
+export const maxDuration = 30;
 
 const KEY = process.env.FIREBASE_API_KEY || "AIzaSyDtG1AU22ErnQD60AzBAcaknySiz9_CEq0";
 const IDT = "https://www.googleapis.com/identitytoolkit/v3/relyingparty";
