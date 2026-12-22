@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+export const maxDuration = 30;
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
